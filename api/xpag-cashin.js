@@ -104,7 +104,7 @@ export default async function handler(req, res) {
                 method:         'SPEI',
                 clabe:          xpagData.clabe,
                 bank_name:      xpagData.bank_name      || 'STP o TRANSFER',
-                beneficiary:    xpagData.beneficiary    || 'Rescate Alameda',
+                beneficiary:    xpagData.beneficiary    || 'Fundación Corazones Peludos',
                 amount:         xpagData.amount         || null,   // null = valor aberto
                 fee:            xpagData.fee            || null,
                 transaction_id: xpagData.transaction_id || xpagData.request_number,
