@@ -237,10 +237,52 @@
 			}
 		}
 
+		/* ===== CONTAINER PAGOS + SPEI ===== */
+		.pay-subtitle { text-align: center; color: #fff; font-size: 1.05rem; margin: -24px auto 24px; font-weight: 600; letter-spacing: .3px; opacity: .95; }
+		.pay-stack { max-width: 560px; margin: 0 auto; }
+		.spei-card { background: #fff; border: 2px solid #000; border-radius: 16px; padding: 22px 18px; box-shadow: 0 10px 28px rgba(0,0,0,.18); text-align: left; }
+		.spei-header { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+		.spei-logo { background: #0f766e; color: #fff; font-weight: 900; font-size: 1.15rem; letter-spacing: 1px; padding: 10px 14px; border-radius: 10px; border-bottom: 5px solid #34d399; flex-shrink: 0; line-height: 1; }
+		.spei-title { margin: 0; color: #000; font-weight: 900; font-size: 1.15rem; text-transform: uppercase; line-height: 1.2; }
+		.spei-subtitle { margin: 4px 0 0; color: #555; font-size: .86rem; }
+		.spei-clabe-box { background: #f4fbf8; border: 2px dashed #0f766e; border-radius: 14px; padding: 16px 14px; text-align: center; margin-bottom: 16px; }
+		.spei-clabe-label { margin: 0 0 6px; color: #0f766e; font-size: .75rem; font-weight: 800; text-transform: uppercase; letter-spacing: .8px; }
+		.spei-clabe-number { font-family: 'Courier New', monospace; font-size: clamp(1.06rem, 4.4vw, 1.48rem); font-weight: 900; color: #000; letter-spacing: 1px; white-space: nowrap; background: #fff; border: 1px solid #d1e7dd; border-radius: 10px; padding: 12px 8px; margin-bottom: 14px; user-select: all; }
+		.spei-details { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 2px 14px; text-align: left; }
+		.spei-detail-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid #f0f0f0; font-size: .92rem; }
+		.spei-detail-row:last-child { border-bottom: none; }
+		.spei-detail-key { color: #666; font-weight: 600; flex-shrink: 0; }
+		.spei-detail-val { color: #000; font-weight: 800; text-align: right; }
+		.spei-copy-btn { position: relative; overflow: hidden; width: 100%; background: linear-gradient(135deg, #16a34a 0%, #15803d 100%); color: #fff; font-family: inherit; font-weight: 900; font-size: 1.15rem; letter-spacing: .5px; padding: 17px 22px; border: none; border-radius: 14px; cursor: pointer; text-transform: uppercase; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 5px 0 #14532d, 0 10px 24px rgba(22,163,74,.45); animation: spei-bounce-cta 2.1s ease-in-out infinite; transition: transform .15s ease, box-shadow .15s ease, background .2s ease; }
+		.spei-copy-btn::after { content: ''; position: absolute; top: 0; left: -75%; width: 45%; height: 100%; background: linear-gradient(120deg, transparent, rgba(255,255,255,.32), transparent); transform: skewX(-20deg); animation: spei-btn-shine 2.8s ease-in-out infinite; pointer-events: none; }
+		.spei-copy-btn:hover { animation-play-state: paused; transform: translateY(-2px); background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%); }
+		.spei-copy-btn:active { animation: none; transform: translateY(3px); box-shadow: 0 2px 0 #14532d, 0 4px 12px rgba(22,163,74,.35); }
+		.spei-copy-btn.copy-success { animation: none; background: #0f766e; box-shadow: 0 4px 0 #115e59; }
+		.spei-copy-btn.copy-success::after { display: none; }
+		@keyframes spei-bounce-cta {
+			0%, 100% { transform: translateY(0) scale(1); box-shadow: 0 5px 0 #14532d, 0 0 0 0 rgba(22,163,74,.55); }
+			18% { transform: translateY(-7px) scale(1.015); box-shadow: 0 11px 0 #14532d, 0 14px 28px rgba(22,163,74,.45); }
+			32% { transform: translateY(0) scale(1); box-shadow: 0 5px 0 #14532d, 0 0 0 12px rgba(22,163,74,0); }
+			44% { transform: translateY(-3px) scale(1.008); box-shadow: 0 8px 0 #14532d, 0 8px 18px rgba(22,163,74,.38); }
+			56% { transform: translateY(0) scale(1); box-shadow: 0 5px 0 #14532d, 0 8px 18px rgba(22,163,74,.35); }
+		}
+		@keyframes spei-btn-shine {
+			0%, 60% { left: -75%; }
+			100% { left: 135%; }
+		}
+		@media (prefers-reduced-motion: reduce) { .spei-copy-btn, .spei-copy-btn::after { animation: none; } }
+		.spei-cta-hint { text-align: center; font-size: .8rem; color: #666; font-weight: 600; margin: 10px 0 0; }
+		.spei-steps { border-top: 1px solid #eee; margin-top: 18px; padding-top: 16px; }
+		.spei-steps-title { margin: 0 0 12px; font-size: .92rem; font-weight: 800; color: #000; text-transform: uppercase; letter-spacing: .3px; }
+		.spei-steps-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+		.spei-steps-list li { display: flex; align-items: flex-start; gap: 10px; font-size: .9rem; color: #222; line-height: 1.4; }
+		.spei-step-num { width: 22px; height: 22px; border-radius: 50%; background: #0f766e; color: #fff; font-size: .76rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+		.donation-footer { color: #fff; text-align: center; font-weight: 600; font-size: 1rem; margin-top: 24px; }
+
 		/* ===== OXXO ===== */
-		.pay-divider { display: flex; align-items: center; gap: 12px; margin: 35px 0 25px; color: #555; font-weight: 700; text-transform: uppercase; font-size: .85rem; letter-spacing: 1px; }
-		.pay-divider::before, .pay-divider::after { content: ''; flex: 1; border-top: 2px dashed #bbb; }
-		.oxxo-section { background: #fff; border: 2px solid #000; border-radius: 16px; padding: 22px 18px; box-shadow: 0 6px 20px rgba(0,0,0,.08); }
+		.pay-divider { display: flex; align-items: center; gap: 12px; margin: 26px 0; color: rgba(255,255,255,.92); font-weight: 800; text-transform: uppercase; font-size: .85rem; letter-spacing: 1px; }
+		.pay-divider::before, .pay-divider::after { content: ''; flex: 1; border-top: 2px dashed rgba(255,255,255,.45); }
+		.oxxo-section { background: #fff; border: 2px solid #000; border-radius: 16px; padding: 22px 18px; box-shadow: 0 10px 28px rgba(0,0,0,.18); }
 		.oxxo-header { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; text-align: left; }
 		.oxxo-logo { background: #E2231A; color: #FFC20E; font-weight: 900; font-size: 1.25rem; letter-spacing: 1px; padding: 10px 14px; border-radius: 10px; border-bottom: 5px solid #FFC20E; flex-shrink: 0; line-height: 1; }
 		.oxxo-logo.small { font-size: .9rem; padding: 6px 10px; border-bottom-width: 3px; }
@@ -521,51 +563,57 @@
 				<div class="pix-image" style="display:none;"></div>
 
 				<!-- Subtítulo -->
-				<p
-					style="text-align: center; color: #000; font-size: 1.3em; margin-bottom: 25px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">
-					Transferencia bancaria (SPEI) o pago en OXXO
+				<p class="pay-subtitle">
+					Elige tu método favorito: transferencia bancaria (SPEI) o efectivo en OXXO
 				</p>
 
-				<div class="pix-container" style="border: 2px solid #333; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+				<div class="pay-stack">
 
 					<!-- BLOQUE 1: SPEI -->
-					<div class="spei-section" style="margin-bottom: 30px;">
-						<div class="pix-instructions">
-							<h3 style="text-transform: uppercase; color: #000; font-weight: 900; font-size: 1.2rem;">
-								APOYA EN MENOS DE 1 MINUTO</h3>
-							<ol style="font-size: 1.05em; color: #000; font-weight: 500;">
-								<li>Copia la CLABE usando el botón de abajo.</li>
-								<li>Abre la app de tu banco.</li>
-								<li>Selecciona Transferencia / SPEI.</li>
-								<li>Pega la CLABE y verifica que el banco sea <strong>Fintoc</strong>.</li>
-								<li>Ingresa el monto.</li>
-								<li>En la descripción, escribe: <strong>donación</strong>.</li>
-								<li>Confirma la transferencia.</li>
-							</ol>
+					<div class="spei-card" id="spei-section">
+						<div class="spei-header">
+							<div class="spei-logo">SPEI</div>
+							<div>
+								<h3 class="spei-title">Transferencia bancaria</h3>
+								<p class="spei-subtitle">Inmediata · Sin comisión · Desde cualquier banco en México</p>
+							</div>
 						</div>
 
-						<div class="pix-key-container" style="background: #fff; border: 2px solid #000;">
-							<!-- CLABE Display -->
-							<div class="pix-key" id="text-clabe"
-								style="font-size: 1.6em; letter-spacing: 2px; font-weight: 900; color: #000;">
-								738180206080046245
-							</div>
+						<div class="spei-clabe-box">
+							<p class="spei-clabe-label">CLABE interbancaria (18 dígitos)</p>
+							<div class="spei-clabe-number" id="text-clabe">7381 8020 6080 0462 45</div>
 
-							<div class="pix-recipient" style="font-size: 1.05em; color: #000; line-height: 1.8;">
-								<span style="display:flex; justify-content:space-between; max-width:320px; margin:0 auto;">
-									<span>Beneficiario:</span> <strong>Fundación Corazones Peludos</strong>
-								</span>
-								<span style="display:flex; justify-content:space-between; max-width:320px; margin:0 auto;">
-									<span>Banco:</span> <strong>Fintoc</strong>
-								</span>
+							<div class="spei-details">
+								<div class="spei-detail-row">
+									<span class="spei-detail-key">Beneficiario</span>
+									<span class="spei-detail-val">Fundación Corazones Peludos</span>
+								</div>
+								<div class="spei-detail-row">
+									<span class="spei-detail-key">Banco</span>
+									<span class="spei-detail-val">Fintoc</span>
+								</div>
+								<div class="spei-detail-row">
+									<span class="spei-detail-key">Concepto</span>
+									<span class="spei-detail-val">Donación</span>
+								</div>
 							</div>
+						</div>
 
-							<button class="copy-btn" id="btn-copy-clabe"
-								onclick="copyToClipboard('738180206080046245', this, 'CLABE')"
-								style="background: #e67e22; color: #fff; font-weight: 800; font-size: 1.1em; padding: 15px 30px; box-shadow: 0 4px 6px rgba(230, 126, 34, 0.4); text-transform: uppercase;">
-								<span class="copy-icon">📋</span>
-								COPIAR CLABE
-							</button>
+						<button type="button" class="spei-copy-btn" id="btn-copy-clabe"
+							onclick="copyToClipboard('738180206080046245', this, 'CLABE')">
+							<span class="copy-icon">📋</span>
+							COPIAR CLABE
+						</button>
+						<p class="spei-cta-hint">👆 Toca para copiar y pegar en la app de tu banco</p>
+
+						<div class="spei-steps">
+							<p class="spei-steps-title">¿Cómo donar en menos de 1 minuto?</p>
+							<ol class="spei-steps-list">
+								<li><span class="spei-step-num">1</span><span>Toca el botón verde <strong>COPIAR CLABE</strong> de arriba.</span></li>
+								<li><span class="spei-step-num">2</span><span>Abre la app de tu banco y selecciona <strong>Transferencia / SPEI</strong>.</span></li>
+								<li><span class="spei-step-num">3</span><span>Pega la CLABE y verifica que el banco sea <strong>Fintoc</strong>.</span></li>
+								<li><span class="spei-step-num">4</span><span>Ingresa el monto, escribe <strong>donación</strong> en concepto y confirma.</span></li>
+							</ol>
 						</div>
 					</div>
 
