@@ -236,6 +236,64 @@
 				padding: 1px 6px;
 			}
 		}
+
+		/* ===== OXXO ===== */
+		.pay-divider { display: flex; align-items: center; gap: 12px; margin: 35px 0 25px; color: #555; font-weight: 700; text-transform: uppercase; font-size: .85rem; letter-spacing: 1px; }
+		.pay-divider::before, .pay-divider::after { content: ''; flex: 1; border-top: 2px dashed #bbb; }
+		.oxxo-section { background: #fff; border: 2px solid #000; border-radius: 16px; padding: 22px 18px; box-shadow: 0 6px 20px rgba(0,0,0,.08); }
+		.oxxo-header { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; text-align: left; }
+		.oxxo-logo { background: #E2231A; color: #FFC20E; font-weight: 900; font-size: 1.25rem; letter-spacing: 1px; padding: 10px 14px; border-radius: 10px; border-bottom: 5px solid #FFC20E; flex-shrink: 0; line-height: 1; }
+		.oxxo-logo.small { font-size: .9rem; padding: 6px 10px; border-bottom-width: 3px; }
+		.oxxo-title { margin: 0; color: #000; font-weight: 900; font-size: 1.15rem; text-transform: uppercase; line-height: 1.2; }
+		.oxxo-subtitle { margin: 4px 0 0; color: #555; font-size: .88rem; }
+		.oxxo-label { font-weight: 800; color: #000; margin: 0 0 12px; text-align: left; }
+		.oxxo-amount-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; padding-top: 6px; }
+		.oxxo-amount-btn { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 16px 8px 12px; border: 2px solid #e0e0e0; border-radius: 12px; background: #fff; cursor: pointer; transition: all .2s ease; font-family: inherit; }
+		.oxxo-amount-btn:hover { border-color: #E2231A; transform: translateY(-2px); }
+		.oxxo-amount-btn.selected { border-color: #E2231A; background: #fff5f4; box-shadow: 0 0 0 3px rgba(226,35,26,.15); }
+		.oxxo-amt { font-size: 1.35rem; font-weight: 900; color: #000; }
+		.oxxo-amount-btn.selected .oxxo-amt { color: #E2231A; }
+		.oxxo-amt-hint { font-size: .75rem; color: #666; font-weight: 500; line-height: 1.2; text-align: center; }
+		.oxxo-badge { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: #FFC20E; color: #000; font-size: .65rem; font-weight: 900; padding: 2px 8px; border-radius: 20px; white-space: nowrap; text-transform: uppercase; }
+		.oxxo-custom { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+		.oxxo-custom label { font-weight: 700; color: #000; }
+		.oxxo-custom-input { display: flex; align-items: center; border: 2px solid #e0e0e0; border-radius: 10px; padding: 0 12px; flex: 1; min-width: 160px; transition: border-color .2s; }
+		.oxxo-custom-input:focus-within { border-color: #E2231A; }
+		.oxxo-custom-input span { color: #666; font-weight: 700; }
+		.oxxo-custom-input input { border: none; outline: none; padding: 12px 8px; font-size: 1.05rem; width: 100%; font-family: inherit; font-weight: 700; text-align: center; background: transparent; }
+		.oxxo-validation-msg { display: none; color: #c0392b; font-size: .82rem; font-weight: 700; margin: 0 0 14px; text-align: right; }
+		.oxxo-step2-label { margin-top: 14px; }
+		.oxxo-generate-btn { width: 100%; background: #E2231A; color: #fff; font-weight: 900; font-size: 1.05rem; padding: 16px 20px; border: none; border-radius: 12px; cursor: pointer; text-transform: uppercase; box-shadow: 0 4px 0 #a5170f; transition: all .15s ease; font-family: inherit; }
+		.oxxo-generate-btn:hover:not(:disabled) { transform: translateY(-1px); background: #cc1d15; }
+		.oxxo-generate-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #a5170f; }
+		.oxxo-generate-btn:disabled { background: #ccc; box-shadow: 0 4px 0 #aaa; cursor: not-allowed; }
+		.oxxo-secure { text-align: center; font-size: .8rem; color: #777; margin: 12px 0 0; }
+		.oxxo-loading { text-align: center; padding: 30px 10px; }
+		.oxxo-loading p { color: #555; font-weight: 600; margin: 0; }
+		.oxxo-spinner { width: 42px; height: 42px; border: 4px solid #f3f3f3; border-top-color: #E2231A; border-radius: 50%; margin: 0 auto 12px; animation: oxxo-spin .8s linear infinite; }
+		@keyframes oxxo-spin { to { transform: rotate(360deg); } }
+		.oxxo-ticket { border: 2px dashed #E2231A; border-radius: 14px; padding: 18px 16px; text-align: center; background: #fffdf7; }
+		.oxxo-ticket-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+		.oxxo-ticket-badge { background: #e8f8ee; color: #1e8449; font-weight: 800; font-size: .8rem; padding: 4px 10px; border-radius: 20px; }
+		.oxxo-ticket-label { margin: 0; color: #666; font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; }
+		.oxxo-ticket-amount { font-size: 2rem; font-weight: 900; color: #E2231A; margin: 2px 0 12px; }
+		.oxxo-ticket-ref { font-family: 'Courier New', monospace; font-size: clamp(1.1rem, 4.5vw, 1.4rem); font-weight: 900; color: #000; letter-spacing: 1px; word-break: break-word; background: #fff; border: 1px solid #ece6d8; border-radius: 8px; padding: 10px 8px; margin: 6px 0 14px; user-select: all; }
+		.oxxo-ticket-expiry { margin: 0 0 14px; font-size: .82rem; font-weight: 700; color: #666; }
+		.oxxo-barcode img { display: block; max-width: 300px; width: 100%; margin: 0 auto 14px; background: #fff; padding: 8px; border: 1px solid #eee; border-radius: 8px; }
+		.oxxo-copy-btn { width: 100%; background: #000; color: #fff; font-weight: 800; font-size: 1rem; padding: 14px 20px; border: none; border-radius: 10px; cursor: pointer; text-transform: uppercase; font-family: inherit; transition: background .2s ease, transform .15s ease; }
+		.oxxo-copy-btn:hover { background: #222; }
+		.oxxo-copy-btn.copied { background: #1e8449; }
+		.oxxo-whatsapp-btn { display: block; margin-top: 10px; background: #25D366; color: #fff; font-weight: 800; padding: 12px 20px; border-radius: 10px; text-decoration: none; font-size: .95rem; transition: background .2s ease; }
+		.oxxo-whatsapp-btn:hover { background: #1ebe5d; }
+		.oxxo-steps { margin-top: 18px; text-align: left; }
+		.oxxo-steps ol { margin: 0 0 12px; padding-left: 22px; color: #000; line-height: 1.7; }
+		.oxxo-note { background: #fff8e1; border: 1px solid #f39c12; border-radius: 8px; padding: 10px 12px; color: #856404; font-size: .85rem; font-weight: 600; margin: 0; }
+		.oxxo-reset { text-align: center; margin: 14px 0 0; font-size: .9rem; color: #777; }
+		.oxxo-reset a { color: #E2231A; font-weight: 800; }
+		.oxxo-error { background: #fff3f3; border: 2px solid #e74c3c; border-radius: 10px; padding: 16px; text-align: center; }
+		.oxxo-error p { color: #c0392b; font-weight: 700; margin: 0 0 10px; }
+		.oxxo-error button { padding: 10px 22px; background: #E2231A; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight: 800; font-family: inherit; }
+		@media (min-width: 600px) { .oxxo-amount-grid { grid-template-columns: repeat(4, 1fr); } }
 	</style>
 
 	<link rel="preload" as="image" href="../images/logosemfundo2.png" fetchpriority="high">
@@ -518,6 +576,105 @@
 						</div>
 					</div>
 
+					<!-- Separador -->
+					<div class="pay-divider"><span>o paga en efectivo</span></div>
+
+					<!-- BLOQUE 2: OXXO -->
+					<div class="oxxo-section" id="oxxo-section">
+						<div class="oxxo-header">
+							<div class="oxxo-logo">OXXO</div>
+							<div>
+								<h3 class="oxxo-title">Dona en efectivo en OXXO</h3>
+								<p class="oxxo-subtitle">Sin tarjeta ni cuenta bancaria · Más de 20,000 tiendas en México</p>
+							</div>
+						</div>
+
+						<!-- Paso 1 y 2: monto + generar -->
+						<div id="oxxo-amount-selector">
+							<p class="oxxo-label">1. Elige el monto de tu donación</p>
+							<div class="oxxo-amount-grid">
+								<button type="button" class="oxxo-amount-btn" data-amount="100" onclick="selectOxxoAmount(100, this)">
+									<span class="oxxo-amt">$100</span>
+									<span class="oxxo-amt-hint">1 semana de comida</span>
+								</button>
+								<button type="button" class="oxxo-amount-btn selected" data-amount="250" onclick="selectOxxoAmount(250, this)">
+									<span class="oxxo-badge">Más elegido</span>
+									<span class="oxxo-amt">$250</span>
+									<span class="oxxo-amt-hint">Saco de 10 kg para 5 perritos</span>
+								</button>
+								<button type="button" class="oxxo-amount-btn" data-amount="500" onclick="selectOxxoAmount(500, this)">
+									<span class="oxxo-amt">$500</span>
+									<span class="oxxo-amt-hint">Vacunas para 4 animales</span>
+								</button>
+								<button type="button" class="oxxo-amount-btn" data-amount="1000" onclick="selectOxxoAmount(1000, this)">
+									<span class="oxxo-amt">$1,000</span>
+									<span class="oxxo-amt-hint">Tratamiento veterinario</span>
+								</button>
+							</div>
+							<div class="oxxo-custom">
+								<label for="oxxo-custom-amount">Otro monto:</label>
+								<div class="oxxo-custom-input">
+									<span>$</span>
+									<input id="oxxo-custom-amount" type="number" inputmode="numeric" min="10" max="10000" placeholder="Ej. 300"
+										oninput="selectOxxoAmount(this.value, null)"
+										onkeydown="if(event.key==='Enter'){event.preventDefault();gerarOxxo();}">
+									<span>MXN</span>
+								</div>
+							</div>
+							<p id="oxxo-validation-msg" class="oxxo-validation-msg"></p>
+
+							<p class="oxxo-label oxxo-step2-label">2. Genera tu referencia de pago</p>
+							<button type="button" id="btn-gerar-oxxo" class="oxxo-generate-btn" onclick="gerarOxxo()">
+								🏪 Generar referencia — $250 MXN
+							</button>
+							<p class="oxxo-secure">🔒 Pago 100% seguro · Referencia única válida por 72 horas</p>
+						</div>
+
+						<!-- Loading -->
+						<div id="oxxo-loading" class="oxxo-loading" style="display:none;">
+							<div class="oxxo-spinner"></div>
+							<p>Generando tu referencia OXXO...</p>
+						</div>
+
+						<!-- Resultado -->
+						<div id="oxxo-result" style="display:none;">
+							<div class="oxxo-ticket">
+								<div class="oxxo-ticket-head">
+									<span class="oxxo-logo small">OXXO</span>
+									<span class="oxxo-ticket-badge">✅ Referencia lista</span>
+								</div>
+								<p class="oxxo-ticket-label">Monto exacto a pagar</p>
+								<div id="oxxo-monto-display" class="oxxo-ticket-amount"></div>
+								<p class="oxxo-ticket-label">Número de referencia</p>
+								<div id="oxxo-referencia" class="oxxo-ticket-ref"></div>
+								<div id="oxxo-barcode-container" class="oxxo-barcode">
+									<img id="oxxo-barcode-img" src="" alt="Código de barras OXXO"
+										onerror="document.getElementById('oxxo-barcode-container').style.display='none'">
+								</div>
+								<p id="oxxo-expiry" class="oxxo-ticket-expiry"></p>
+								<button type="button" class="oxxo-copy-btn" id="btn-copy-oxxo" onclick="copyOxxoRef()">📋 Copiar referencia</button>
+								<a id="oxxo-whatsapp" class="oxxo-whatsapp-btn" href="#" target="_blank" rel="noopener">💬 Guardar en mi WhatsApp</a>
+							</div>
+
+							<div class="oxxo-steps">
+								<p class="oxxo-label">¿Cómo pagar?</p>
+								<ol>
+									<li>Ve a cualquier tienda <strong>OXXO</strong>.</li>
+									<li>Dile al cajero que harás un <strong>pago con referencia</strong> y muéstrale el código de barras o el número.</li>
+									<li>Paga el <strong>monto exacto</strong> en efectivo.</li>
+									<li>Guarda tu ticket: es tu comprobante de donación. 🐾</li>
+								</ol>
+								<p class="oxxo-note">⏰ Tu referencia vence en 72 horas. OXXO puede cobrar una pequeña comisión en caja.</p>
+							</div>
+
+							<p class="oxxo-reset">¿Quieres donar otro monto? <a href="#" onclick="resetOxxo(); return false;">Generar nueva referencia</a></p>
+						</div>
+
+						<!-- Error -->
+						<div id="oxxo-error" class="oxxo-error" style="display:none;">
+							<p id="oxxo-error-msg"></p>
+							<button type="button" onclick="resetOxxo()">Intentar de nuevo</button>
+						</div>
 					</div>
 
 					<p class="donation-footer" style="margin-top: 25px;">Cualquier cantidad ayuda. ¡Tu apoyo cambia la
@@ -868,7 +1025,7 @@
 	<!-- Social Proof Container -->
 	<div id="social-proof-container"></div>
 
-	<script src="../script11.js?v=20260811"></script>
+	<script src="../script11.js?v=20261203"></script>
 	<!-- Social Proof Logic -->
 	<script>
 		(function () {

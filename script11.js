@@ -25,6 +25,7 @@ document.addEventListener('DOMContentLoaded', function () {
     initializeCarousel();
     initializeTransformationCarousel();
     initializeAnimations();
+    initializeOxxo();
     // initializePIXCopy(); // Removido: Usando onclick inline para CLABE/OXXO
     console.log('Site do Refúgio da Tia Rê carregado com sucesso!');
 });
@@ -896,35 +897,177 @@ async function trackInitiateCheckoutEvent() {
 
 // ===== OXXO DINÂMICO (XPag) =====
 
-let _oxxoAmountSelected = null;
+const OXXO_STORAGE_KEY = 'oxxo_voucher_v1';
+const OXXO_DEFAULT_AMOUNT = 250;
+let _oxxoAmountSelected = OXXO_DEFAULT_AMOUNT;
 let _oxxoRefAtual = '';
+let _oxxoRequestInFlight = false;
+
+function formatMxn(amount) {
+    const num = parseFloat(amount);
+    if (isNaN(num)) return '';
+    return '$' + num.toLocaleString('es-MX', {
+        minimumFractionDigits: Number.isInteger(num) ? 0 : 2,
+        maximumFractionDigits: 2,
+    });
+}
+
+function formatOxxoRefDisplay(ref) {
+    const clean = String(ref || '').replace(/\s+/g, '');
+    if (/^\d{8,}$/.test(clean)) {
+        return clean.replace(/(.{4})/g, '$1 ').trim();
+    }
+    return clean;
+}
+
+function formatOxxoExpiry(timestampMs) {
+    if (!timestampMs) return '';
+    try {
+        const d = new Date(timestampMs);
+        return 'Válida hasta el ' + d.toLocaleDateString('es-MX', {
+            day: 'numeric',
+            month: 'short',
+        }) + ', ' + d.toLocaleTimeString('es-MX', {
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false,
+        }) + ' hrs';
+    } catch (_) {
+        return '';
+    }
+}
+
+function updateOxxoCta(amount, showRangeError) {
+    const btn = document.getElementById('btn-gerar-oxxo');
+    const msg = document.getElementById('oxxo-validation-msg');
+    if (!btn) return;
+
+    const valid = !isNaN(amount) && amount >= 10 && amount <= 10000;
+    if (valid) {
+        btn.disabled = false;
+        btn.textContent = `🏪 Generar referencia — ${formatMxn(amount)} MXN`;
+        if (msg) {
+            msg.style.display = 'none';
+            msg.textContent = '';
+        }
+    } else {
+        btn.disabled = true;
+        btn.textContent = '🏪 Selecciona un monto';
+        if (msg) {
+            if (showRangeError) {
+                msg.textContent = 'El monto debe ser entre $10 y $10,000 MXN.';
+                msg.style.display = 'block';
+            } else {
+                msg.style.display = 'none';
+                msg.textContent = '';
+            }
+        }
+    }
+}
+
+function initializeOxxo() {
+    if (!document.getElementById('oxxo-section')) return;
+
+    // Restaura voucher ativo caso o doador recarregue a página antes do vencimento
+    try {
+        const raw = localStorage.getItem(OXXO_STORAGE_KEY);
+        if (raw) {
+            const saved = JSON.parse(raw);
+            if (saved && saved.reference && saved.expiresAt && saved.expiresAt > Date.now()) {
+                renderOxxoVoucher(saved, false);
+                return;
+            }
+            localStorage.removeItem(OXXO_STORAGE_KEY);
+        }
+    } catch (_) {
+        // Ignora erro de storage (modo privado / WebView restrito)
+    }
+
+    // Pré-seleciona o valor recomendado ($250) para 1 clique
+    const defaultBtn = document.querySelector(`.oxxo-amount-btn[data-amount="${OXXO_DEFAULT_AMOUNT}"]`);
+    selectOxxoAmount(OXXO_DEFAULT_AMOUNT, defaultBtn);
+}
 
 function selectOxxoAmount(value, btn) {
-    _oxxoAmountSelected = parseFloat(value);
+    const rawStr = value === null || value === undefined ? '' : String(value).trim();
+    const parsed = rawStr === '' ? NaN : parseFloat(rawStr);
+    _oxxoAmountSelected = isNaN(parsed) ? null : parsed;
 
-    // Destaca o botão selecionado
     document.querySelectorAll('.oxxo-amount-btn').forEach(b => {
-        b.style.background = '#fff';
-        b.style.color = '#e67e22';
-        b.style.fontWeight = '800';
+        b.classList.remove('selected');
+        b.style.background = '';
+        b.style.color = '';
+        b.style.fontWeight = '';
     });
 
     if (btn) {
-        btn.style.background = '#e67e22';
-        btn.style.color = '#fff';
-        // Limpa o input customizado se clicou num botão fixo
+        btn.classList.add('selected');
         const customInput = document.getElementById('oxxo-custom-amount');
         if (customInput) customInput.value = '';
+    }
+
+    const showRangeError = !btn && rawStr !== '' && (isNaN(parsed) || parsed < 10 || parsed > 10000);
+    updateOxxoCta(parsed, showRangeError);
+}
+
+function renderOxxoVoucher(voucher, shouldScroll) {
+    const rawRef = String(voucher.reference || '').replace(/\s+/g, '');
+    const amountNum = parseFloat(voucher.amount);
+    _oxxoRefAtual = rawRef;
+
+    document.getElementById('oxxo-amount-selector').style.display = 'none';
+    document.getElementById('oxxo-loading').style.display = 'none';
+    document.getElementById('oxxo-error').style.display = 'none';
+
+    document.getElementById('oxxo-referencia').textContent = formatOxxoRefDisplay(rawRef);
+    document.getElementById('oxxo-monto-display').textContent = `$${amountNum.toFixed(2)} MXN`;
+
+    const expiryEl = document.getElementById('oxxo-expiry');
+    if (expiryEl) {
+        const expiryText = formatOxxoExpiry(voucher.expiresAt);
+        expiryEl.textContent = expiryText;
+        expiryEl.style.display = expiryText ? 'block' : 'none';
+    }
+
+    const barcodeImg = document.getElementById('oxxo-barcode-img');
+    const barcodeContainer = document.getElementById('oxxo-barcode-container');
+    if (voucher.barcode_url && barcodeImg && barcodeContainer) {
+        barcodeImg.src = voucher.barcode_url;
+        barcodeContainer.style.display = 'block';
+    } else if (barcodeContainer) {
+        barcodeContainer.style.display = 'none';
+    }
+
+    const whatsappBtn = document.getElementById('oxxo-whatsapp');
+    if (whatsappBtn) {
+        const waMessage = [
+            '🐾 *Mi referencia de donación OXXO*',
+            'Beneficiario: Fundación Corazones Peludos',
+            `Monto exacto: $${amountNum.toFixed(2)} MXN`,
+            `Referencia: ${rawRef}`,
+            'Válida por 72 horas en cualquier tienda OXXO.',
+        ].join('\n');
+        whatsappBtn.href = `https://wa.me/?text=${encodeURIComponent(waMessage)}`;
+    }
+
+    document.getElementById('oxxo-result').style.display = 'block';
+
+    if (shouldScroll) {
+        const section = document.getElementById('oxxo-section');
+        if (section) section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 }
 
 async function gerarOxxo() {
+    if (_oxxoRequestInFlight) return;
     const amount = _oxxoAmountSelected;
 
     if (!amount || isNaN(amount) || amount < 10 || amount > 10000) {
-        alert('Por favor selecciona un monto entre $10 y $10,000 MXN.');
+        updateOxxoCta(amount, true);
         return;
     }
+
+    _oxxoRequestInFlight = true;
 
     // Mostra loading
     document.getElementById('oxxo-amount-selector').style.display = 'none';
@@ -948,68 +1091,101 @@ async function gerarOxxo() {
         const data = await res.json();
         document.getElementById('oxxo-loading').style.display = 'none';
 
-        if (!data.ok) {
+        if (!res.ok || !data.ok || !data.reference) {
             document.getElementById('oxxo-error-msg').textContent = data.error || 'Error al generar el voucher. Intenta de nuevo.';
             document.getElementById('oxxo-error').style.display = 'block';
             return;
         }
 
-        // Preenche os dados
-        _oxxoRefAtual = data.reference || '';
-        document.getElementById('oxxo-referencia').textContent = _oxxoRefAtual;
-        document.getElementById('oxxo-monto-display').textContent = ` $${parseFloat(amount).toFixed(2)} MXN`;
+        const voucher = {
+            reference:   data.reference,
+            amount:      data.amount || amount,
+            barcode_url: data.barcode_url || '',
+            external_id: data.external_id || externalId,
+            expiresAt:   Date.now() + (72 * 60 * 60 * 1000),
+        };
 
-        // Barcode
-        const barcodeImg = document.getElementById('oxxo-barcode-img');
-        if (data.barcode_url) {
-            barcodeImg.src = data.barcode_url;
-            barcodeImg.style.display = 'block';
-            document.getElementById('oxxo-barcode-container').style.display = 'block';
-        } else {
-            document.getElementById('oxxo-barcode-container').style.display = 'none';
-        }
+        try {
+            localStorage.setItem(OXXO_STORAGE_KEY, JSON.stringify(voucher));
+        } catch (_) {}
 
-        document.getElementById('oxxo-result').style.display = 'block';
+        renderOxxoVoucher(voucher, true);
 
-        // Dispara InitiateCheckout (intenção de pagar via OXXO)
+        // Dispara InitiateCheckout (Pixel + CAPI deduplicado) ao gerar voucher OXXO
+        const eventId = 'oxxo_checkout_' + Date.now();
         if (typeof fbq === 'function') {
-            fbq('track', 'InitiateCheckout', { value: amount, currency: 'MXN' });
+            fbq('track', 'InitiateCheckout', { value: amount, currency: 'MXN' }, { eventID: eventId });
         }
+        sendCAPIEven('OXXO', eventId, 'InitiateCheckout');
 
     } catch (err) {
         document.getElementById('oxxo-loading').style.display = 'none';
         document.getElementById('oxxo-error-msg').textContent = 'Error de conexión. Verifica tu internet e intenta de nuevo.';
         document.getElementById('oxxo-error').style.display = 'block';
         console.error('[OXXO] Error:', err);
+    } finally {
+        _oxxoRequestInFlight = false;
     }
 }
 
-function copyOxxoRef() {
+async function copyOxxoRef() {
     if (!_oxxoRefAtual) return;
     const btn = document.getElementById('btn-copy-oxxo');
-    navigator.clipboard.writeText(_oxxoRefAtual).then(() => {
-        btn.innerHTML = '<span class="copy-icon">✅</span> ¡Copiada!';
-        setTimeout(() => {
-            btn.innerHTML = '<span class="copy-icon">📋</span> COPIAR REFERENCIA';
-        }, 3000);
-    }).catch(() => {
-        prompt('Copia manualmente:', _oxxoRefAtual);
-    });
+
+    let copied = false;
+    try {
+        if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(_oxxoRefAtual);
+            copied = true;
+        }
+    } catch (_) {}
+
+    if (!copied) {
+        try {
+            const ta = document.createElement('textarea');
+            ta.value = _oxxoRefAtual;
+            ta.style.position = 'fixed';
+            ta.style.left = '-999999px';
+            ta.style.top = '-999999px';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            copied = document.execCommand('copy');
+            document.body.removeChild(ta);
+        } catch (_) {}
+    }
+
+    if (copied) {
+        if (navigator.vibrate) navigator.vibrate(100);
+        if (btn) {
+            btn.classList.add('copied');
+            btn.textContent = '✅ ¡Referencia copiada!';
+            setTimeout(() => {
+                btn.classList.remove('copied');
+                btn.textContent = '📋 Copiar referencia';
+            }, 3000);
+        }
+    } else {
+        prompt('Copia manualmente tu referencia OXXO:', _oxxoRefAtual);
+    }
 }
 
 function resetOxxo() {
-    _oxxoAmountSelected = null;
     _oxxoRefAtual = '';
+    try {
+        localStorage.removeItem(OXXO_STORAGE_KEY);
+    } catch (_) {}
+
     document.getElementById('oxxo-result').style.display = 'none';
     document.getElementById('oxxo-error').style.display = 'none';
     document.getElementById('oxxo-loading').style.display = 'none';
     document.getElementById('oxxo-amount-selector').style.display = 'block';
-    document.querySelectorAll('.oxxo-amount-btn').forEach(b => {
-        b.style.background = '#fff';
-        b.style.color = '#e67e22';
-    });
+
     const customInput = document.getElementById('oxxo-custom-amount');
     if (customInput) customInput.value = '';
+
+    const defaultBtn = document.querySelector(`.oxxo-amount-btn[data-amount="${OXXO_DEFAULT_AMOUNT}"]`);
+    selectOxxoAmount(OXXO_DEFAULT_AMOUNT, defaultBtn);
 }
 
 // ===== ANIMAÇÕES E EFEITOS VISUAIS =====
