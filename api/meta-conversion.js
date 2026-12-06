@@ -21,11 +21,32 @@ export default async function handler(req, res) {
         const PIXEL_ID = '2187535935146540';
         const ACCESS_TOKEN = 'EAAO4oAeNUY0BSALJmp9tgIEAXW7CrEEaOUvAXUr1DJR7gKkVmosYMgutBFZA0AyDUXYkpZA8OSlOyzInxdZCZCJIlT0JiFsGZA9UrKPa2bQNXbf7Txd8Oka7TylUxzX6RUDYUOzmZB7NZAWO3RwCDpO2YBmXkJ7jbZBEPzpmRYD5kUEEW3J2Smdrj7Bx4D5LiAZDZD';
 
-        const { event_name, event_source_url, fbp, fbc, event_id, payment_method } = req.body;
+        const {
+            event_name,
+            event_source_url,
+            fbp,
+            fbc,
+            event_id,
+            payment_method,
+            value,
+            currency,
+            urgency_variant,
+            experiment_id
+        } = req.body;
 
         // Get client IP and User Agent
         const client_ip_address = req.headers['x-forwarded-for'] || req.socket.remoteAddress;
         const client_user_agent = req.headers['user-agent'];
+
+        const parsedValue = Number(value);
+        const eventValue = Number.isFinite(parsedValue) && parsedValue > 0 ? parsedValue : 69.00;
+        const customData = {
+            currency: currency || 'MXN',
+            value: eventValue, // Valor real quando fornecido; fallback 69.00 MXN
+        };
+        if (urgency_variant) customData.urgency_variant = String(urgency_variant);
+        if (experiment_id) customData.experiment_id = String(experiment_id);
+        if (payment_method) customData.payment_method = String(payment_method);
 
         const eventData = {
             data: [
@@ -41,10 +62,7 @@ export default async function handler(req, res) {
                         fbp: fbp,
                         fbc: fbc,
                     },
-                    custom_data: {
-                        currency: 'MXN',
-                        value: 69.00, // Shared value with Pixel
-                    },
+                    custom_data: customData,
                 },
             ],
             access_token: ACCESS_TOKEN,

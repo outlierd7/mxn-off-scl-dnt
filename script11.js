@@ -206,7 +206,7 @@ function createTransformationIndicators() {
         const indicator = document.createElement('div');
         indicator.className = `transformation-indicator ${i === 0 ? 'active' : ''}`;
         indicator.addEventListener('click', () => goToTransformation(i));
-        indicator.setAttribute('aria-label', `Ir para história ${i + 1}`);
+        indicator.setAttribute('aria-label', `Ir a la historia ${i + 1}`);
         indicator.setAttribute('role', 'button');
         indicator.setAttribute('tabindex', '0');
 
@@ -600,7 +600,7 @@ function createCarouselIndicators() {
         const indicator = document.createElement('div');
         indicator.className = `testimonial-indicator ${i === 0 ? 'active' : ''}`;
         indicator.addEventListener('click', () => goToTestimonial(i));
-        indicator.setAttribute('aria-label', `Ir para depoimento ${i + 1}`);
+        indicator.setAttribute('aria-label', `Ir al testimonio ${i + 1}`);
         indicator.setAttribute('role', 'button');
         indicator.setAttribute('tabindex', '0');
 
@@ -758,7 +758,7 @@ function showCopySuccess(button, type) {
     // O usuário pediu "micro feedback", o botão mudando já é bom, mas vamos manter o alert curto se necessário ou removê-lo.
     // O pedido diz: "Feedback visual: CLABE copiada correctamente ✅". Vou colocar isso no botão.
 
-    button.innerHTML = `<span class="copy-icon">✅</span> ${type} copiada!`;
+    button.innerHTML = `<span class="copy-icon">✅</span> ¡${type} copiada!`;
 
     // Rastreamento de Conversão (Purchase) - Com Deduplicação e CAPI
     // Rastreamento de Conversão (Purchase) - Com Deduplicação e CAPI
@@ -788,7 +788,24 @@ function showCopyError(button, text) {
 
 // ===== RASTREAMENTO E CAPI =====
 
+function getTrackingVariantMeta() {
+    if (window.CorazonesCampaign) {
+        return {
+            variant: window.CorazonesCampaign.getVariant(),
+            experimentId: window.CorazonesCampaign.getExperimentId(),
+            isPreview: window.CorazonesCampaign.isPreview(),
+        };
+    }
+    return { variant: null, experimentId: null, isPreview: false };
+}
+
 function trackPurchaseEvent(paymentMethod) {
+    const meta = getTrackingVariantMeta();
+    if (meta.isPreview) {
+        console.log('[Preview] Evento Purchase/Donate suprimido no modo pré-visualização.');
+        return;
+    }
+
     // 1. Deduplicação por Sessão
     if (sessionStorage.getItem('purchase_tracked')) {
         console.log('Purchase event already tracked in this session. Skipping.');
@@ -804,18 +821,21 @@ function trackPurchaseEvent(paymentMethod) {
     const purchaseEventId = 'purchase_' + timestamp;
     const donateEventId   = 'donate_'   + timestamp;
 
+    const pixelParams = {
+        value: 69.00,
+        currency: 'MXN'
+    };
+    if (meta.variant) {
+        pixelParams.urgency_variant = meta.variant;
+        pixelParams.experiment_id = meta.experimentId;
+    }
+
     // 2. Dispara Pixel — Purchase (Browser Side)
     if (typeof fbq === 'function') {
-        fbq('track', 'Purchase', {
-            value: 69.00,
-            currency: 'MXN'
-        }, { eventID: purchaseEventId });
+        fbq('track', 'Purchase', pixelParams, { eventID: purchaseEventId });
 
         // Dispara Pixel — Donate (Browser Side)
-        fbq('track', 'Donate', {
-            value: 69.00,
-            currency: 'MXN'
-        }, { eventID: donateEventId });
+        fbq('track', 'Donate', pixelParams, { eventID: donateEventId });
     }
 
     // 3. Dispara CAPI — Purchase e Donate (Server Side)
@@ -825,24 +845,40 @@ function trackPurchaseEvent(paymentMethod) {
     // 4. Pushcut — enviado pelo servidor via CAPI (meta-conversion.js), não duplicar aqui
 }
 
-async function sendCAPIEven(paymentMethod, eventId = null, eventName = 'Purchase') {
+async function sendCAPIEven(paymentMethod, eventId = null, eventName = 'Purchase', customValue = null) {
+    const meta = getTrackingVariantMeta();
+    if (meta.isPreview) {
+        console.log(`[Preview] Evento CAPI ${eventName} suprimido no modo pré-visualização.`);
+        return;
+    }
+
     try {
         const fbp = getCookie('_fbp');
         const fbc = getCookie('_fbc');
+
+        const payload = {
+            event_name: eventName,
+            event_source_url: window.location.href,
+            fbp: fbp,
+            fbc: fbc,
+            event_id: eventId,
+            payment_method: paymentMethod,
+            currency: 'MXN'
+        };
+        if (typeof customValue === 'number' && isFinite(customValue) && customValue > 0) {
+            payload.value = customValue;
+        }
+        if (meta.variant) {
+            payload.urgency_variant = meta.variant;
+            payload.experiment_id = meta.experimentId;
+        }
 
         await fetch('/api/meta-conversion', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
             },
-            body: JSON.stringify({
-                event_name: eventName,
-                event_source_url: window.location.href,
-                fbp: fbp,
-                fbc: fbc,
-                event_id: eventId,
-                payment_method: paymentMethod
-            })
+            body: JSON.stringify(payload)
         });
         console.log(`CAPI ${eventName} event sent successfully`);
     } catch (e) {
@@ -858,38 +894,33 @@ function getCookie(name) {
 }
 // 4. Função para rastrear intenção de doação (Clique no botão "¡QUIERO AYUDAR HOY!")
 async function trackInitiateCheckoutEvent() {
+    const meta = getTrackingVariantMeta();
+    if (meta.isPreview) {
+        console.log('[Preview] Evento InitiateCheckout suprimido no modo pré-visualização.');
+        return;
+    }
+
     console.log('Track InitiateCheckout Event initiated');
 
     // Gera um ID único para esse evento (Sincronização Browser/Server)
     const eventId = 'initiate_checkout_' + new Date().getTime();
 
+    const pixelParams = {
+        value: 69.00, // Valor simbólico para intenção
+        currency: 'MXN'
+    };
+    if (meta.variant) {
+        pixelParams.urgency_variant = meta.variant;
+        pixelParams.experiment_id = meta.experimentId;
+    }
+
     // 1. Dispara Pixel do Facebook (Browser Side)
     if (typeof fbq === 'function') {
-        fbq('track', 'InitiateCheckout', {
-            value: 69.00, // Valor simbólico para intenção
-            currency: 'MXN'
-        }, { eventID: eventId });
+        fbq('track', 'InitiateCheckout', pixelParams, { eventID: eventId });
     }
 
     // 2. Dispara CAPI (Server Side)
-    try {
-        const fbp = getCookie('_fbp');
-        const fbc = getCookie('_fbc');
-        await fetch('/api/meta-conversion', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                event_name: 'InitiateCheckout',
-                event_id: eventId,
-                event_source_url: window.location.href,
-                fbp: fbp,
-                fbc: fbc
-            })
-        });
-        console.log('CAPI InitiateCheckout event sent successfully');
-    } catch (e) {
-        console.error('Error sending CAPI InitiateCheckout event', e);
-    }
+    await sendCAPIEven('CTA', eventId, 'InitiateCheckout');
 }
 
 // ===== SCROLL SUAVE =====
@@ -1076,7 +1107,9 @@ async function gerarOxxo() {
     document.getElementById('oxxo-loading').style.display = 'block';
 
     try {
-        const externalId = 'OXXO_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6).toUpperCase();
+        const meta = getTrackingVariantMeta();
+        const variantTag = meta.isPreview ? 'PREVIEW' : (meta.variant || 'NONE');
+        const externalId = 'OXXO_' + variantTag + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6).toUpperCase();
 
         const res = await fetch('/api/xpag-cashin', {
             method: 'POST',
@@ -1092,7 +1125,7 @@ async function gerarOxxo() {
         document.getElementById('oxxo-loading').style.display = 'none';
 
         if (!res.ok || !data.ok || !data.reference) {
-            document.getElementById('oxxo-error-msg').textContent = data.error || 'Error al generar el voucher. Intenta de nuevo.';
+            document.getElementById('oxxo-error-msg').textContent = data.error || 'Error al generar la referencia. Intenta de nuevo.';
             document.getElementById('oxxo-error').style.display = 'block';
             return;
         }
@@ -1111,12 +1144,19 @@ async function gerarOxxo() {
 
         renderOxxoVoucher(voucher, true);
 
-        // Dispara InitiateCheckout (Pixel + CAPI deduplicado) ao gerar voucher OXXO
-        const eventId = 'oxxo_checkout_' + Date.now();
-        if (typeof fbq === 'function') {
-            fbq('track', 'InitiateCheckout', { value: amount, currency: 'MXN' }, { eventID: eventId });
+        // Dispara InitiateCheckout (Pixel + CAPI deduplicado) ao gerar referência OXXO
+        if (!meta.isPreview) {
+            const eventId = 'oxxo_checkout_' + Date.now();
+            const oxxoPixelParams = { value: amount, currency: 'MXN' };
+            if (meta.variant) {
+                oxxoPixelParams.urgency_variant = meta.variant;
+                oxxoPixelParams.experiment_id = meta.experimentId;
+            }
+            if (typeof fbq === 'function') {
+                fbq('track', 'InitiateCheckout', oxxoPixelParams, { eventID: eventId });
+            }
+            sendCAPIEven('OXXO', eventId, 'InitiateCheckout', amount);
         }
-        sendCAPIEven('OXXO', eventId, 'InitiateCheckout');
 
     } catch (err) {
         document.getElementById('oxxo-loading').style.display = 'none';
@@ -1370,8 +1410,8 @@ window.nextTestimonial = nextTestimonial;
 window.prevTestimonial = prevTestimonial;
 window.nextTransformation = nextTransformation;
 window.prevTransformation = prevTransformation;
-window.copyPixKey = copyPixKey;
-window.trackDonateEvent = trackDonateEvent;
+if (typeof copyPixKey === 'function') window.copyPixKey = copyPixKey;
+if (typeof trackDonateEvent === 'function') window.trackDonateEvent = trackDonateEvent;
 
 // Função simples para scroll para seção de doação
 window.scrollToDonation = function () {

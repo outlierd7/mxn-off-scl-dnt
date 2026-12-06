@@ -63,6 +63,18 @@
 			line-height: 1.2;
 		}
 
+		.urgency-bar .headline-top {
+			max-width: 720px;
+			margin: 0 auto;
+			line-height: 1.35;
+			font-weight: 600;
+		}
+
+		.urgency-bar strong#urgency-amount {
+			font-weight: 800;
+			white-space: nowrap;
+		}
+
 		.urgency-bar span#urgency-countdown {
 			color: #fff;
 			background: rgba(0, 0, 0, 0.15);
@@ -206,7 +218,7 @@
 
 			.urgency-bar {
 				font-size: 11px;
-				padding: 12px 10px;
+				padding: 10px 12px;
 			}
 
 			.urgency-bar>div:first-child {
@@ -218,7 +230,8 @@
 
 			.urgency-bar .headline-top {
 				font-size: 13px;
-				letter-spacing: -0.2px;
+				line-height: 1.35;
+				letter-spacing: -0.1px;
 			}
 
 			.urgency-bar .headline-sub {
@@ -235,6 +248,24 @@
 				background: rgba(0, 0, 0, 0.2);
 				padding: 1px 6px;
 			}
+		}
+
+		@media (max-width: 375px) {
+			.urgency-bar .headline-top {
+				font-size: 12.2px;
+				line-height: 1.32;
+			}
+		}
+
+		.footer-item-static {
+			color: #cccccc;
+			margin-bottom: 12px;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			gap: 10px;
+			cursor: default;
+			opacity: 0.82;
 		}
 
 		/* ===== CONTAINER PAGOS + SPEI ===== */
@@ -380,6 +411,10 @@
 	<link rel="dns-prefetch" href="https://scripts.converteai.net/">
 	<link rel="dns-prefetch" href="https://images.converteai.net/">
 	<link rel="dns-prefetch" href="https://api.vturb.com.br/">
+	<!-- Configuração central da campanha e teste A/B/C (carregado antes do body para evitar piscadas) -->
+	<script src="../campaign-config.js?v=20261205"></script>
+	<script src="../urgency-manager.js?v=20261205"></script>
+
 	<!-- Meta Pixel Code -->
 	<script>
 		!function(f,b,e,v,n,t,s)
@@ -390,8 +425,16 @@
 		t.src=v;s=b.getElementsByTagName(e)[0];
 		s.parentNode.insertBefore(t,s)}(window, document,'script',
 		'https://connect.facebook.net/en_US/fbevents.js');
-		fbq('init', '2187535935146540');
-		fbq('track', 'PageView');
+		if (!(window.CorazonesCampaign && window.CorazonesCampaign.isPreview())) {
+			fbq('init', '2187535935146540');
+			fbq('track', 'PageView');
+			if (window.CorazonesCampaign) {
+				fbq('trackCustom', 'UrgencyBannerView', {
+					urgency_variant: window.CorazonesCampaign.getVariant(),
+					experiment_id: window.CorazonesCampaign.getExperimentId()
+				});
+			}
+		}
 	</script>
 	<noscript><img height="1" width="1" style="display:none"
 		src="https://www.facebook.com/tr?id=2187535935146540&ev=PageView&noscript=1"
@@ -409,19 +452,18 @@
 		</div>
 	</header>
 
-	<div class="urgency-bar">
+	<div class="urgency-bar" id="urgency-bar">
 		<div>
-			<div class="headline-top">
-				Faltan <strong id="urgency-amount">$12,450 MXN</strong> para cubrir los gastos del refugio esta semana
-			</div>
-			<div class="headline-sub">
-				<strong id="urgency-percent">62%</strong> • <span id="urgency-countdown"></span>
+			<div class="headline-top" id="urgency-headline"></div>
+			<div class="headline-sub" id="urgency-sub">
+				<strong id="urgency-percent"></strong><span id="urgency-sep"> • </span><span id="urgency-countdown"></span>
 			</div>
 		</div>
-		<div class="progress-container">
-			<div id="urgency-fill" class="progress-fill" style="width: 62%;"></div>
+		<div class="progress-container" id="urgency-progress-container">
+			<div id="urgency-fill" class="progress-fill" style="width: 0%;"></div>
 		</div>
 	</div>
+	<script>window.CorazonesCampaign && window.CorazonesCampaign.init();</script>
 
 	<section class="banner-section">
 		<div class="banner-container">
@@ -502,7 +544,7 @@
 							</svg>
 						</div>
 						<div class="stat-number">+1512</div>
-						<div class="stat-label">RESCATEOS</div>
+						<div class="stat-label">RESCATES</div>
 					</div>
 				</div>
 			</div>
@@ -521,36 +563,31 @@
 				</div>
 
 				<div class="impact-section">
-					<h3>Impacto de su donación:</h3>
+					<h3>Impacto de tu donación:</h3>
 					<div class="impact-grid">
 						<div class="impact-item">
 							<span class="impact-value">$100.00 (MXN)</span>
-							<span class="impact-description">se alimenta a un animal durante una semana</span>
+							<span class="impact-description">Apoya la alimentación de nuestros rescatados.</span>
 						</div>
 						<div class="impact-item">
 							<span class="impact-value">$200.00 (MXN)</span>
-							<span class="impact-description">se compran alimento y medicamentos básicos para 2 animales
-								durante 10 días</span>
+							<span class="impact-description">Contribuye con alimento y cuidados básicos.</span>
 						</div>
 						<div class="impact-item">
 							<span class="impact-value">$250.00 (MXN)</span>
-							<span class="impact-description">se compra un saco de alimento de 10 kg que alimenta a 5
-								animales durante un mes</span>
+							<span class="impact-description">Ayuda a comprar alimento para el refugio.</span>
 						</div>
 						<div class="impact-item">
 							<span class="impact-value">$500.00 (MXN)</span>
-							<span class="impact-description">se cubren vacunas y desparasitantes para 4 animales
-								rescatados</span>
+							<span class="impact-description">Apoya los cuidados veterinarios.</span>
 						</div>
 						<div class="impact-item">
 							<span class="impact-value">$1,200.00 (MXN)</span>
-							<span class="impact-description">se ofrece tratamiento veterinario completo durante un mes
-								para 3 animales</span>
+							<span class="impact-description">Apoya los tratamientos y cuidados veterinarios.</span>
 						</div>
 						<div class="impact-item">
 							<span class="impact-value">$2,500.00 (MXN)</span>
-							<span class="impact-description">se cubren cirugías de emergencia y la recuperación de
-								animales en estado crítico</span>
+							<span class="impact-description">Ayuda a cubrir las necesidades del refugio.</span>
 						</div>
 					</div>
 				</div>
@@ -636,20 +673,20 @@
 							<div class="oxxo-amount-grid">
 								<button type="button" class="oxxo-amount-btn" data-amount="100" onclick="selectOxxoAmount(100, this)">
 									<span class="oxxo-amt">$100</span>
-									<span class="oxxo-amt-hint">1 semana de comida</span>
+									<span class="oxxo-amt-hint">Apoya la alimentación de nuestros rescatados.</span>
 								</button>
 								<button type="button" class="oxxo-amount-btn selected" data-amount="250" onclick="selectOxxoAmount(250, this)">
-									<span class="oxxo-badge">Más elegido</span>
+									<span class="oxxo-badge">Donativo sugerido</span>
 									<span class="oxxo-amt">$250</span>
-									<span class="oxxo-amt-hint">Saco de 10 kg para 5 perritos</span>
+									<span class="oxxo-amt-hint">Ayuda a comprar alimento para el refugio.</span>
 								</button>
 								<button type="button" class="oxxo-amount-btn" data-amount="500" onclick="selectOxxoAmount(500, this)">
 									<span class="oxxo-amt">$500</span>
-									<span class="oxxo-amt-hint">Vacunas para 4 animales</span>
+									<span class="oxxo-amt-hint">Apoya los cuidados veterinarios.</span>
 								</button>
 								<button type="button" class="oxxo-amount-btn" data-amount="1000" onclick="selectOxxoAmount(1000, this)">
 									<span class="oxxo-amt">$1,000</span>
-									<span class="oxxo-amt-hint">Tratamiento veterinario</span>
+									<span class="oxxo-amt-hint">Contribuye al bienestar de nuestros rescatados.</span>
 								</button>
 							</div>
 							<div class="oxxo-custom">
@@ -727,7 +764,7 @@
 		<section class="transformation-section">
 			<div class="container">
 				<h2 class="section-title">Historias de transformación</h2>
-				<p class="transformation-subtitle">Estos son sólo algunos de los cientos de animales que hemos podido
+				<p class="transformation-subtitle">Estos son solo algunos de los cientos de animales que hemos podido
 					rescatar y rehabilitar gracias al apoyo de personas como tú.</p>
 
 				<div class="transformation-carousel" id="transformationCarousel">
@@ -851,7 +888,7 @@
 								<h3>Miel</h3>
 								<p>Rescatada de la calle en estado de desnutrición severa, Miel era solo piel y huesos.
 									Con una alimentación adecuada y mucho amor, hoy es una perrita sana, cariñosa y
-									alegre, a la que le encanta jugar y recibir muitos mimos.</p>
+									alegre, a la que le encanta jugar y recibir muchos mimos.</p>
 							</div>
 						</div>
 					</div>
@@ -883,9 +920,9 @@
 				</div>
 
 				<div class="transformation-controls">
-					<button class="transformation-btn prev" onclick="prevTransformation()">‹</button>
+					<button class="transformation-btn prev" onclick="prevTransformation()" aria-label="Historia anterior">‹</button>
 					<div class="transformation-indicators" id="transformationIndicators"></div>
-					<button class="transformation-btn next" onclick="nextTransformation()">›</button>
+					<button class="transformation-btn next" onclick="nextTransformation()" aria-label="Siguiente historia">›</button>
 				</div>
 
 				<div class="transformation-message">
@@ -924,7 +961,7 @@
 					<div class="testimonial-item">
 						<div class="testimonial-card">
 							<div class="testimonial-image">
-								<img src="../images/22.png" alt="Testimonio de Carlos" loading="eager" decoding="async">
+								<img src="../images/22.png" alt="Testimonio de Julia" loading="eager" decoding="async">
 							</div>
 							<div class="testimonial-content">
 								<h4>Julia</h4>
@@ -968,7 +1005,7 @@
 					<div class="testimonial-item">
 						<div class="testimonial-card">
 							<div class="testimonial-image">
-								<img src="../images/55.png" alt="Testimonio de Lucía" loading="eager" decoding="async">
+								<img src="../images/55.png" alt="Testimonio de Antonio" loading="eager" decoding="async">
 							</div>
 							<div class="testimonial-content">
 								<h4>Antonio</h4>
@@ -984,10 +1021,10 @@
 					<div class="testimonial-item">
 						<div class="testimonial-card">
 							<div class="testimonial-image">
-								<img src="../images/66.png" alt="Testimonio de José" loading="eager" decoding="async">
+								<img src="../images/66.png" alt="Testimonio de María" loading="eager" decoding="async">
 							</div>
 							<div class="testimonial-content">
-								<h4>Maria</h4>
+								<h4>María</h4>
 								<p>"Adopté a mi perrito en Corazones Peludos y no puedo estar más feliz. Este refugio es
 									una bendición para muchos animales y familias. Mi mascota ha traído alegría y amor a
 									mi hogar. ¡Gracias por todo lo que hacen!"</p>
@@ -997,9 +1034,9 @@
 				</div>
 
 				<div class="testimonial-controls">
-					<button class="testimonial-btn prev" onclick="prevTestimonial()">‹</button>
+					<button class="testimonial-btn prev" onclick="prevTestimonial()" aria-label="Testimonio anterior">‹</button>
 					<div class="testimonial-indicators" id="testimonialIndicators"></div>
-					<button class="testimonial-btn next" onclick="nextTestimonial()">›</button>
+					<button class="testimonial-btn next" onclick="nextTestimonial()" aria-label="Siguiente testimonio">›</button>
 				</div>
 			</div>
 		</section>
@@ -1045,11 +1082,11 @@
                     </div>
                 -->
 					<div class="footer-section">
-						<h4>Como Ayudar</h4>
-						<a href="#" class="footer-link">Donaciones</a>
-						<a href="#" class="footer-link">Adopción Responsable</a>
-						<a href="#" class="footer-link">Voluntariado</a>
-						<a href="#" class="footer-link">Apadrinamiento</a>
+						<h4>Cómo ayudar</h4>
+						<a href="#como-doar-pix" class="footer-link">Donaciones</a>
+						<span class="footer-item-static">Adopción Responsable</span>
+						<span class="footer-item-static">Voluntariado</span>
+						<span class="footer-item-static">Apadrinamiento</span>
 					</div>
 				</div>
 			</div>
@@ -1066,114 +1103,7 @@
 	<!-- Social Proof Container -->
 	<div id="social-proof-container"></div>
 
-	<script src="../script11.js?v=20261203"></script>
-	<!-- Social Proof Logic -->
-	<script>
-		(function () {
-			console.log('Social Proof Logic Initializing (Dynamic v4)...');
-
-			// Configuration
-			let currentAmount = 12450;
-			let currentPercent = 62;
-			const targetPercent = 100;
-
-			function initApp() {
-				initUrgencyBar();
-				initSocialProof();
-			}
-
-			if (document.readyState === 'loading') {
-				document.addEventListener('DOMContentLoaded', initApp);
-			} else {
-				initApp();
-			}
-
-			function updateUrgencyBar(donationAmount) {
-				const amountEl = document.getElementById('urgency-amount');
-				const percentEl = document.getElementById('urgency-percent');
-				const fillEl = document.getElementById('urgency-fill');
-
-				if (!amountEl || !percentEl || !fillEl) return;
-
-				// Decrease remaining amount
-				currentAmount -= donationAmount;
-				if (currentAmount < 500) currentAmount = 500; // Cap at realistic minimum
-
-				// Increase percentage slightly (weighted by donation size)
-				// Small donations give 0.5%, Large ones give up to 1.5%
-				const percentIncrease = 0.5 + (donationAmount / 1000);
-				currentPercent += percentIncrease;
-				if (currentPercent > 99.5) currentPercent = 99.5; // Cap before 100%
-
-				// Update UI
-				amountEl.textContent = `$${currentAmount.toLocaleString()} MXN`;
-				percentEl.textContent = `${Math.floor(currentPercent)}%`;
-				fillEl.style.width = `${currentPercent}%`;
-			}
-
-			function initUrgencyBar() {
-				const el = document.getElementById('urgency-countdown');
-				if (!el) return;
-				let seconds = 41 * 3600 + 45 * 60;
-				function update() {
-					const h = Math.floor(seconds / 3600);
-					const m = Math.floor((seconds % 3600) / 60);
-					const s = seconds % 60;
-					el.textContent = `${h}h ${m}m ${s}s restantes`;
-					if (seconds > 0) seconds--;
-				}
-				setInterval(update, 1000);
-				update();
-			}
-
-			function initSocialProof() {
-				const container = document.getElementById('social-proof-container');
-				if (!container) {
-					console.error('Social proof container NOT found');
-					return;
-				}
-
-				const names = ["Carlos", "María", "Eduardo", "Lucía", "Andrés", "Valeria", "Ricardo", "Sofía", "Jorge", "Elena", "Fernando", "Isabel", "Miguel"];
-				const cities = ["Guadalajara", "CDMX", "Monterrey", "Zapopan", "Querétaro", "Puebla", "Mérida", "Cancún", "León", "Tijuana"];
-				const messages = ["Salvó cirugía de Thor 🔥", "Garantizó 1 semana de croquetas 🦴", "Ayudó con vacunas de Kira 💉", "Donó para el refugio 🐾", "Contribuyó con medicinas vitales 💊"];
-
-				function show() {
-					const name = names[Math.floor(Math.random() * names.length)];
-					const city = cities[Math.floor(Math.random() * cities.length)];
-					const amounts = [50, 100, 150, 200, 300, 500, 1000];
-					const donationAmount = amounts[Math.floor(Math.random() * amounts.length)];
-					const msg = messages[Math.floor(Math.random() * messages.length)];
-					const time = Math.floor(Math.random() * 50) + 5;
-
-					const popup = document.createElement('div');
-					popup.className = 'social-proof-popup';
-					popup.innerHTML = `
-						<div class="popup-icon">🐾</div>
-						<div class="popup-content">
-							<p class="popup-text">¡<strong>${name}</strong> de <strong>${city}</strong> donó <strong>$${donationAmount} MXN</strong> hace ${time}s!</p>
-							<p class="popup-subtext">${msg}</p>
-						</div>
-						<button class="popup-close" onclick="this.parentElement.remove()">×</button>
-					`;
-					container.appendChild(popup);
-
-					// Update Urgency Bar Dynamicly!
-					updateUrgencyBar(donationAmount);
-
-					// Auto-remove
-					setTimeout(() => {
-						popup.classList.add('out');
-						setTimeout(() => popup.remove(), 600);
-					}, 7000);
-				}
-
-				// Trigger first one FAST (1s)
-				// setTimeout(show, 1000);
-				// Continue cycle
-				// setInterval(show, 25000 + Math.random() * 15000);
-			}
-		})();
-	</script>
+	<script src="../script11.js?v=20261205"></script>
 	<script>
 		// Otimização de carregamento de imagens
 		document.addEventListener('DOMContentLoaded', function () {
