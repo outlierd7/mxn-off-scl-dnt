@@ -32,15 +32,15 @@ window.CORAZONES_CAMPAIGN_CONFIG = {
     //                    formato: 'AAAA-MM-DDTHH:MM:SS-06:00'
     //
     // Cálculo automático:
-    //   Valor restante = goalAmountMXN - raisedAmountMXN  ($32,800 - $20,350 = $12,450 MXN)
-    //   Percentual     = raisedAmountMXN / goalAmountMXN  (62%)
+    //   Valor restante = goalAmountMXN - raisedAmountMXN  ($32,800 - $19,640 = $13,160 MXN)
+    //   Percentual     = raisedAmountMXN / goalAmountMXN  (60%)
     // ------------------------------------------------------------------------
     campaign: {
         timezone: 'America/Mexico_City',
         currency: 'MXN',
         goalAmountMXN: 32800,
-        raisedAmountMXN: 20350,
-        endDateCDMX: '2026-12-08T23:59:59-06:00',
+        raisedAmountMXN: 19640,
+        endDateCDMX: '2026-12-20T23:59:59-06:00',
         // Opcional futuro: endpoint JSON que retorna { goalAmountMXN, raisedAmountMXN, endDateCDMX }
         liveDataEndpoint: null,
     },
